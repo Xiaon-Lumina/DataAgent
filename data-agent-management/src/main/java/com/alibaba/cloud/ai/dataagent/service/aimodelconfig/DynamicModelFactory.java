@@ -60,10 +60,18 @@ public class DynamicModelFactory {
 
 		// 2. 构建 OpenAiApi (核心通讯对象)
 		String apiKey = StringUtils.hasText(config.getApiKey()) ? config.getApiKey() : "";
+
+		RestClient.Builder restClientBuilder = getProxiedRestClientBuilder(config);
+
+		//DeepSeek 同步请求禁用响应压缩， 规避Brotli 解压兼容性问题
+		if("deepseek".equalsIgnoreCase(config.getProvider())){
+			restClientBuilder.defaultHeader("Accept-Encoding", "identity");
+		}
+
 		OpenAiApi.Builder apiBuilder = OpenAiApi.builder()
 			.apiKey(apiKey)
 			.baseUrl(config.getBaseUrl())
-			.restClientBuilder(getProxiedRestClientBuilder(config))
+			.restClientBuilder(restClientBuilder)
 			.webClientBuilder(getProxiedWebClientBuilder(config));
 
 		if (StringUtils.hasText(config.getCompletionsPath())) {
